@@ -50,7 +50,7 @@ graph TB
     end
 
     subgraph DisplaySubsystem["Display & Visual Telemetry"]
-        TFT["ST7735 1.8\" TFT Display (160 x 128)\n- RGB565 High Dynamic Range\n- Offscreen Direct Push (Zero Flicker)\n- 15.38 FPS (65 ms Cadence)"]
+        TFT["ST7735 1.8-inch TFT Display (160 x 128)\n- RGB565 High Dynamic Range\n- Offscreen Direct Push (Zero Flicker)\n- 15.38 FPS (65 ms Cadence)"]
         SPI --> TFT
         GPIO_CTRL -.->|PB9 BL Enable| TFT
     end
