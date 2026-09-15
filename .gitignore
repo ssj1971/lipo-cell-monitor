@@ -1,0 +1,21 @@
+# STM32CubeIDE / Keil / IAR build artifacts
+Debug/
+Release/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE configuration
+.settings/
+.vscode/
+.idea/
+*.launch
