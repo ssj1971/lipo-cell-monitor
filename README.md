@@ -14,6 +14,39 @@
 
 ---
 
+## Hardware Build
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/photos/02_board_top_1s_load.jpg" alt="Full Board Top View - 1S Load Running" width="100%" /><br />
+      <sub><strong>Complete Perfboard Build (White Theme)</strong> — 1S load at 1.49 A (5.6 W, fan 64%, IR 72 mΩ)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/photos/01_dual_batt_bench.jpg" alt="Dual-Battery Bench Setup" width="100%" /><br />
+      <sub><strong>Dual-Battery Mode (<code>2-BATT</code>)</strong> — powered via 3S JST, testing external pack (<code>BAL:OFF</code>)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/photos/04_result_curve_1s_dark.jpg" alt="1S Discharge Result Curve" width="100%" /><br />
+      <sub><strong>Saved Result Curve (1S, Dark Theme)</strong> — 2243 mAh · 7.83 Wh · 94 mΩ @ 2.0 A</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/photos/03_result_curve_multi.jpg" alt="Multi-Cell Discharge Result Curve" width="100%" /><br />
+      <sub><strong>Saved Result Curve (12.3 → 9.3 V)</strong> — 2534 mAh · 28.20 Wh · 168 mΩ @ 1.0 A</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="./docs/photos/05_perfboard_solder_side.jpg" alt="Perfboard Solder Side Routing" width="68%" /><br />
+      <sub><strong>Underside Solder Routing</strong> — high-current power buses &amp; clean point-to-point tracks</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## System Architecture
 
 <p align="center">
@@ -124,6 +157,7 @@ make CMSIS_CORE=/path/to/CMSIS/Include CMSIS_DEV=/path/to/Device/ST/STM32F4xx/In
 
 ```text
 ├── docs/
+│   ├── photos/                   # Real hardware build & live UI photos
 │   ├── hero_banner.svg           # Header banner
 │   ├── system_architecture.svg   # Hardware & firmware block diagram
 │   ├── ui_screens.svg            # Dark & White theme screen mockups
@@ -145,4 +179,4 @@ make CMSIS_CORE=/path/to/CMSIS/Include CMSIS_DEV=/path/to/Device/ST/STM32F4xx/In
 
 ## License
 
-MIT — open hardware & firmware. Drop real bench photos into `docs/photos/` anytime to showcase your build.
+MIT — open hardware & firmware.
