@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 370" width="1200" height="370">
+  <rect width="1200" height="370" rx="16" fill="#0d1117"/>
+
+  <!-- LEFT CHART: SOC % CURVES -->
+  <g transform="translate(36,28)">
+    <text x="0" y="18" fill="#f8fafc" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="800">Battery Voltage → SOC % Curves</text>
+    <rect x="0" y="34" width="550" height="284" rx="12" fill="#131b2c" stroke="#293548"/>
+
+    <!-- Grid -->
+    <g stroke="#1f2a3c" stroke-width="1">
+      <line x1="60" y1="62" x2="520" y2="62"/>
+      <line x1="60" y1="106" x2="520" y2="106"/>
+      <line x1="60" y1="150" x2="520" y2="150"/>
+      <line x1="60" y1="194" x2="520" y2="194"/>
+      <line x1="60" y1="238" x2="520" y2="238"/>
+      <line x1="60" y1="282" x2="520" y2="282"/>
+    </g>
+    <!-- Axes -->
+    <line x1="60" y1="54" x2="60" y2="282" stroke="#475569" stroke-width="1.5"/>
+    <line x1="60" y1="282" x2="520" y2="282" stroke="#475569" stroke-width="1.5"/>
+
+    <!-- Y Labels -->
+    <g fill="#94a3b8" font-family="Consolas,monospace" font-size="11" text-anchor="end">
+      <text x="52" y="66">100%</text>
+      <text x="52" y="110">80%</text>
+      <text x="52" y="154">60%</text>
+      <text x="52" y="198">40%</text>
+      <text x="52" y="242">20%</text>
+      <text x="52" y="286">0%</text>
+    </g>
+    <!-- X Labels (2.8V -> 4.2V = 1.4V across 460px -> 328.57 px/V) -->
+    <g fill="#94a3b8" font-family="Consolas,monospace" font-size="11" text-anchor="middle">
+      <text x="60" y="302">2.8V</text>
+      <text x="126" y="302">3.0V</text>
+      <text x="191" y="302">3.2V</text>
+      <text x="257" y="302">3.4V</text>
+      <text x="323" y="302">3.6V</text>
+      <text x="389" y="302">3.8V</text>
+      <text x="454" y="302">4.0V</text>
+      <text x="520" y="302">4.2V</text>
+    </g>
+
+    <!-- Li-ion uniform 10% curve: 2.8=0%, 3.6=50%, 4.2=100% -->
+    <polyline points="60,282 113,260 165,238 218,216 270,194 323,172 362,150 402,128 441,106 481,84 520,62"
+              fill="none" stroke="#22e58b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="323" cy="172" r="5" fill="#fff" stroke="#22e58b" stroke-width="2.5"/>
+    <text x="266" y="160" fill="#22e58b" font-family="Consolas,monospace" font-size="10.5" font-weight="700">3.6V = 50%</text>
+
+    <!-- LiPo OCV curve: 3.4=0%, 3.73=22%, 3.80=39%, 3.91=60%, 4.02=78%, 4.11=90%, 4.20=100% -->
+    <polyline points="257,282 290,278 323,271 349,256 366,234 379,212 389,196 402,181 412,165 425,150 438,135 448,124 461,110 481,95 491,84 504,73 520,62"
+              fill="none" stroke="#06d6ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Legend -->
+    <rect x="78" y="54" width="215" height="52" rx="8" fill="#0d1522" stroke="#293548"/>
+    <line x1="90" y1="73" x2="116" y2="73" stroke="#22e58b" stroke-width="3"/>
+    <text x="124" y="77" fill="#e2e8f0" font-family="Consolas,monospace" font-size="11">Li-ion (2.8–4.2V)</text>
+    <line x1="90" y1="93" x2="116" y2="93" stroke="#06d6ff" stroke-width="3"/>
+    <text x="124" y="97" fill="#e2e8f0" font-family="Consolas,monospace" font-size="11">LiPo OCV (3.4–4.2V)</text>
+  </g>
+
+  <!-- RIGHT CHART: AUTO FAN CURVE -->
+  <g transform="translate(614,28)">
+    <text x="0" y="18" fill="#f8fafc" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="800">Auto Cooling Fan Curve (TIM1 100 Hz)</text>
+    <rect x="0" y="34" width="550" height="284" rx="12" fill="#131b2c" stroke="#293548"/>
+
+    <!-- Grid -->
+    <g stroke="#1f2a3c" stroke-width="1">
+      <line x1="60" y1="62" x2="520" y2="62"/>
+      <line x1="60" y1="117" x2="520" y2="117"/>
+      <line x1="60" y1="172" x2="520" y2="172"/>
+      <line x1="60" y1="227" x2="520" y2="227"/>
+      <line x1="60" y1="282" x2="520" y2="282"/>
+    </g>
+    <line x1="60" y1="54" x2="60" y2="282" stroke="#475569" stroke-width="1.5"/>
+    <line x1="60" y1="282" x2="520" y2="282" stroke="#475569" stroke-width="1.5"/>
+
+    <g fill="#94a3b8" font-family="Consolas,monospace" font-size="11" text-anchor="end">
+      <text x="52" y="66">100%</text>
+      <text x="52" y="121">75%</text>
+      <text x="52" y="176">50%</text>
+      <text x="52" y="231">25%</text>
+      <text x="52" y="286">0%</text>
+    </g>
+    <!-- 0W to 12W = 38.33 px/W -->
+    <g fill="#94a3b8" font-family="Consolas,monospace" font-size="11" text-anchor="middle">
+      <text x="60" y="302">0W</text>
+      <text x="137" y="302">2W</text>
+      <text x="213" y="302">4W</text>
+      <text x="290" y="302">6W</text>
+      <text x="367" y="302">8W</text>
+      <text x="443" y="302">10W</text>
+      <text x="520" y="302">12W</text>
+    </g>
+
+    <!-- Area & Curve: 0->2W = 0%, step to 35% (y=205), linear 2W->10W (y=62), flat 10W->12W -->
+    <polygon points="137,282 137,205 443,62 520,62 520,282" fill="#fb923c" opacity="0.18"/>
+    <polyline points="60,282 137,282 137,205 443,62 520,62" fill="none" stroke="#fb923c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="137" cy="205" r="5" fill="#fff" stroke="#fb923c" stroke-width="2.5"/>
+    <circle cx="443" cy="62" r="5" fill="#fff" stroke="#f87171" stroke-width="2.5"/>
+
+    <text x="148" y="218" fill="#fbbf24" font-family="Consolas,monospace" font-size="10.5" font-weight="700">2W → 35% (250ms kick)</text>
+    <text x="348" y="54" fill="#f87171" font-family="Consolas,monospace" font-size="10.5" font-weight="700">10W+ → 100% MAX</text>
+
+    <rect x="78" y="58" width="236" height="52" rx="8" fill="#0d1522" stroke="#293548"/>
+    <text x="90" y="78" fill="#cbd5e1" font-family="Consolas,monospace" font-size="10.5">• Hysteresis OFF below 1.7 W</text>
+    <text x="90" y="97" fill="#38bdf8" font-family="Consolas,monospace" font-size="10.5">• DC-IR: 100% + 3s cool-down</text>
+  </g>
+</svg>

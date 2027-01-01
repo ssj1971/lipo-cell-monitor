@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complete Wiring Diagram — STM32F411 3S Monitor + Capacity &amp; DC-IR Tester</title>
+  <style>
+    :root {
+      --background: #0d1117;
+      --content: #161b22;
+      --card: #111822;
+      --foreground: #e6edf3;
+      --muted-foreground: #8b949e;
+      --border: #30363d;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+    .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted-foreground); }
+    .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+    .chip { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--content); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--foreground); }
+    .btn { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--content); color: var(--foreground); font-size: 12px; cursor: pointer; }
+    .btn:hover { border-color: var(--primary); }
+    .btn-active { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+    .card { border-radius: 10px; border: 1px solid var(--border); background: var(--card); overflow-x: auto; padding: 10px; }
+    .card svg { display: block; width: 100%; min-width: 960px; height: auto; user-select: none; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 12px; }
+    .bom-card { border-radius: 10px; border: 1px solid var(--border); background: var(--content); padding: 12px 14px; }
+    .bom-title { font-weight: 700; margin-bottom: 8px; color: var(--foreground); font-size: 13px; }
+    .bom-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted-foreground); }
+    .bom-grid span { color: var(--foreground); }
+    ul.rules { margin: 0; padding-left: 16px; color: var(--muted-foreground); line-height: 1.65; }
+    ul.rules strong { color: var(--foreground); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; padding: 1px 4px; border-radius: 4px; background: rgba(110,118,129,0.22); color: var(--foreground); }
+    .layer-dim { opacity: 0.14; transition: opacity 0.2s ease; }
+    .layer-active { opacity: 1; transition: opacity 0.2s ease; }
+    svg text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    svg text.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #0d1117 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Title Header -->
+    <div class="header">
+      <div>
+        <h1>Final Complete Wiring Diagram — Battery Monitor + Capacity &amp; DC-IR Tester</h1>
+        <p class="sub">
+          STM32F411CEU6 Black Pill &bull; Top: 3S/4S Monitor (LM324N + ST7735 + UI + PC13 LED) &bull; Bottom: Capacity &amp; DC-IR Load (LM358P + IRLZ24N + 2N2222 Fan)
+        </p>
+      </div>
+      <div class="chips no-print">
+        <span class="chip">PA15: TIM2_CH1 (96 kHz)</span>
+        <span class="chip">PA8: TIM1_CH1 (100 Hz)</span>
+        <button onclick="window.print()" class="btn">Print / Save PDF</button>
+      </div>
+    </div>
+
+    <!-- Filter Controls -->
+    <div class="filters no-print">
+      <span style="color:var(--muted-foreground);margin-right:4px;">Highlight:</span>
+      <button data-layer="all" class="layer-btn btn btn-active">Full System</button>
+      <button data-layer="monitor" class="layer-btn btn">Existing: 3S/4S (LM324N)</button>
+      <button data-layer="ui" class="layer-btn btn">Existing: TFT &amp; UI</button>
+      <button data-layer="load" class="layer-btn btn">New: Load Loop (LM358P)</button>
+      <button data-layer="sense" class="layer-btn btn">New: ADC Sense (PA4/PA5)</button>
+      <button data-layer="fan" class="layer-btn btn">New: Fan PWM (PA8)</button>
+      <button data-layer="gnd" class="layer-btn btn">Power &amp; Star GND</button>
+    </div>
+
+    <!-- Main Full-System SVG Diagram -->
+    <div class="card">
+      <svg viewBox="0 0 1280 860">
+        <!-- Subtle Divider Band between Existing (Top) and New Add-On (Bottom) -->
+        <rect x="14" y="14" width="1252" height="398" rx="12" fill="var(--background)" fill-opacity="0.45" stroke="var(--border)" stroke-width="1.5" />
+        <text x="28" y="36" font-size="13" font-weight="700" fill="var(--muted-foreground)">EXISTING SYSTEM — 3S / 4S SMART BATTERY MONITOR &amp; UI</text>
+
+        <rect x="14" y="426" width="1252" height="420" rx="12" fill="var(--background)" fill-opacity="0.45" stroke="#f97316" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="7 4" />
+        <text x="28" y="449" font-size="13" font-weight="700" fill="#f97316">NEW ADD-ON — BATTERY CAPACITY MEASURE MODE (CONSTANT-CURRENT ELECTRONIC LOAD + ACTIVE COOLING)</text>
+
+        <!-- ==================== CENTER: STM32F411CEU6 BLACK PILL ==================== -->
+        <g id="mcu">
+          <rect x="470" y="54" width="320" height="340" rx="10" fill="var(--content)" stroke="var(--foreground)" stroke-opacity="0.5" stroke-width="2" />
+          <rect x="470" y="54" width="320" height="38" rx="10" fill="var(--primary)" fill-opacity="0.18" />
+          <text x="630" y="77" text-anchor="middle" font-size="14" font-weight="700" fill="var(--foreground)">STM32F411CEU6 ("Black Pill")</text>
+          <text x="630" y="106" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">96 MHz • 512 KB Flash • 128 KB SRAM</text>
+
+          <!-- Left Header Pins -->
+          <text x="486" y="138" font-size="12" font-weight="600" class="mono" fill="#10b981">PA0 (ADC1_IN0)</text>
+          <circle cx="470" cy="134" r="4" fill="#10b981" />
+          <text x="486" y="164" font-size="12" font-weight="600" class="mono" fill="#10b981">PA1 (ADC1_IN1)</text>
+          <circle cx="470" cy="160" r="4" fill="#10b981" />
+          <text x="486" y="190" font-size="12" font-weight="600" class="mono" fill="#10b981">PA2 (ADC1_IN2)</text>
+          <circle cx="470" cy="186" r="4" fill="#10b981" />
+          <text x="486" y="216" font-size="12" font-weight="600" class="mono" fill="#10b981">PA3 (ADC1_IN3)*</text>
+          <circle cx="470" cy="212" r="4" fill="#10b981" />
+
+          <line x1="482" y1="232" x2="612" y2="232" stroke="var(--border)" stroke-dasharray="3 3" />
+          <rect x="476" y="242" width="136" height="24" rx="4" fill="#3b82f6" fill-opacity="0.16" />
+          <text x="484" y="258" font-size="12" font-weight="700" class="mono" fill="#3b82f6">PA4 (V: IN4)</text>
+          <circle cx="470" cy="254" r="4" fill="#3b82f6" />
+
+          <rect x="476" y="272" width="136" height="24" rx="4" fill="#06b6d4" fill-opacity="0.16" />
+          <text x="484" y="288" font-size="12" font-weight="700" class="mono" fill="#06b6d4">PA5 (I: IN5)</text>
+          <circle cx="470" cy="284" r="4" fill="#06b6d4" />
+
+          <text x="486" y="328" font-size="12" font-weight="600" class="mono" fill="var(--muted-foreground)">GND (Common)</text>
+          <circle cx="470" cy="324" r="4" fill="#64748b" />
+          <text x="486" y="354" font-size="12" font-weight="600" class="mono" fill="#ef4444">5V (TFT Power)</text>
+          <circle cx="470" cy="350" r="4" fill="#ef4444" />
+
+          <!-- Right Header Pins -->
+          <text x="774" y="136" text-anchor="end" font-size="12" font-weight="600" class="mono" fill="#eab308">PB3 (SPI1_SCK)</text>
+          <circle cx="790" cy="132" r="4" fill="#eab308" />
+          <text x="774" y="158" text-anchor="end" font-size="12" font-weight="600" class="mono" fill="#eab308">PB4 (TFT RST)</text>
+          <circle cx="790" cy="154" r="4" fill="#eab308" />
+          <text x="774" y="180" text-anchor="end" font-size="12" font-weight="600" class="mono" fill="#eab308">PB5 (SPI1_MOSI)</text>
+          <circle cx="790" cy="176" r="4" fill="#eab308" />
+          <text x="774" y="202" text-anchor="end" font-size="12" font-weight="600" class="mono" fill="#eab308">PB6/PB7/PB9</text>
+          <circle cx="790" cy="198" r="4" fill="#eab308" />
+          <text x="774" y="226" text-anchor="end" font-size="12" font-weight="600" class="mono" fill="#ec4899">PB12 (Buzzer)</text>
+          <circle cx="790" cy="222" r="4" fill="#ec4899" />
+          <text x="774" y="250" text-anchor="end" font-size="12" font-weight="600" class="mono" fill="#ec4899">PB13–PB15 (Btns)</text>
+          <circle cx="790" cy="246" r="4" fill="#ec4899" />
+
+          <line x1="646" y1="264" x2="778" y2="264" stroke="var(--border)" stroke-dasharray="3 3" />
+          <text x="774" y="284" text-anchor="end" font-size="12" class="mono" fill="var(--muted-foreground)">PA11/PA12 (USB)</text>
+          <circle cx="790" cy="280" r="4" fill="#64748b" />
+
+          <rect x="642" y="298" width="142" height="24" rx="4" fill="#f97316" fill-opacity="0.16" />
+          <text x="778" y="314" text-anchor="end" font-size="12" font-weight="700" class="mono" fill="#f97316">PA15 (TIM2_CH1)</text>
+          <circle cx="790" cy="310" r="4" fill="#f97316" />
+
+          <rect x="642" y="328" width="142" height="24" rx="4" fill="#a855f7" fill-opacity="0.16" />
+          <text x="778" y="344" text-anchor="end" font-size="12" font-weight="700" class="mono" fill="#a855f7">PA8 (TIM1_CH1)</text>
+          <circle cx="790" cy="340" r="4" fill="#a855f7" />
+
+          <!-- Bottom Net Labels for vertical hand-off -->
+          <text x="630" y="382" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground)">PC13: Status LED (20 kHz) &bull; SWD: PA13/PA14 free</text>
+        </g>
+
+        <!-- ==================== TOP-LEFT: EXISTING LM324N 3S/4S MONITOR ==================== -->
+        <g class="layer" data-layer="monitor">
+          <!-- Balance Tap Header -->
+          <rect x="28" y="72" width="102" height="190" rx="8" fill="var(--content)" stroke="#10b981" stroke-width="1.8" />
+          <text x="79" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="#10b981">JST-XH Tap</text>
+          <text x="79" y="110" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">(3S / 4S)</text>
+          <text x="42" y="138" font-size="12" class="mono" fill="var(--foreground)">B4 (+16.8V)*</text>
+          <text x="42" y="164" font-size="12" class="mono" fill="var(--foreground)">B3 (+12.6V)</text>
+          <text x="42" y="190" font-size="12" class="mono" fill="var(--foreground)">B2 (+8.4V)</text>
+          <text x="42" y="216" font-size="12" class="mono" fill="var(--foreground)">B1 (+4.2V)</text>
+          <text x="42" y="242" font-size="12" class="mono" fill="var(--muted-foreground)">B0 (GND)</text>
+
+          <!-- Wires JST -> LM324N -->
+          <path d="M 130 134 H 170 M 130 160 H 170 M 130 186 H 170 M 130 212 H 170 M 130 238 H 170" fill="none" stroke="#10b981" stroke-width="2" />
+
+          <!-- LM324N Diff Subtractor Box -->
+          <rect x="170" y="64" width="212" height="206" rx="8" fill="var(--content)" stroke="#10b981" stroke-width="2" />
+          <text x="276" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">LM324N (DIP-14)</text>
+          <text x="276" y="102" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">4× Diff Subtractors (0.56×)</text>
+          <text x="276" y="117" text-anchor="middle" font-size="12" class="mono" fill="var(--muted-foreground)">Rin=10kΩ • Rf=5.6kΩ</text>
+
+          <text x="182" y="140" font-size="12" class="mono" fill="var(--foreground)">C1: P3/P2 → P1</text>
+          <text x="182" y="166" font-size="12" class="mono" fill="var(--foreground)">C2: P5/P6 → P7</text>
+          <text x="182" y="192" font-size="12" class="mono" fill="var(--foreground)">C3: P10/P9 → P8</text>
+          <text x="182" y="218" font-size="12" class="mono" fill="var(--muted-foreground)">C4*: P12/P13→P14</text>
+
+          <text x="182" y="242" font-size="12" class="mono" fill="#ef4444">P4: B4 (or B3 on 3S)</text>
+          <text x="182" y="259" font-size="12" class="mono" fill="var(--muted-foreground)">P11: GND + 100nF cap</text>
+
+          <!-- Output lines through 1k + 3.3V Zener -> PA0-PA3 -->
+          <path d="M 382 134 H 466 M 382 160 H 466 M 382 186 H 466 M 382 212 H 466" fill="none" stroke="#10b981" stroke-width="2" />
+          <rect x="398" y="122" width="54" height="102" rx="4" fill="var(--card)" stroke="#10b981" stroke-width="1.5" />
+          <text x="425" y="156" text-anchor="middle" font-size="12" class="mono" fill="var(--foreground)">4× 1kΩ</text>
+          <text x="425" y="176" text-anchor="middle" font-size="12" class="mono" fill="#10b981">+ 3.3V</text>
+          <text x="425" y="192" text-anchor="middle" font-size="12" class="mono" fill="#10b981">Zeners</text>
+
+          <!-- 3S Note -->
+          <rect x="28" y="284" width="354" height="58" rx="6" fill="var(--card)" stroke="var(--border)" stroke-dasharray="4 3" />
+          <text x="40" y="305" font-size="12" font-weight="600" fill="#10b981">*For 3S Pack Operation:</text>
+          <text x="40" y="324" font-size="12" fill="var(--muted-foreground)">Use C1–C3 (B0–B3), power LM324N P4 from B3, leave B4/C4</text>
+          <text x="40" y="337" font-size="12" fill="var(--muted-foreground)">unused (or connect B4 for full 4S pack monitoring).</text>
+        </g>
+
+        <!-- ==================== TOP-RIGHT: EXISTING TFT, BUZZER, BUTTONS, USB ==================== -->
+        <g class="layer" data-layer="ui">
+          <!-- ST7735 TFT -->
+          <rect x="875" y="64" width="375" height="148" rx="8" fill="var(--content)" stroke="#eab308" stroke-width="2" />
+          <text x="1062" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">1.8" ST7735 TFT LCD (160×128 SPI1)</text>
+          <text x="892" y="114" font-size="11.5" class="mono" fill="var(--foreground)">SCLK ← PB3 (AF5)</text>
+          <text x="1076" y="114" font-size="11.5" class="mono" fill="var(--foreground)">MOSI ← PB5 (AF5)</text>
+          <text x="892" y="138" font-size="11.5" class="mono" fill="var(--foreground)">RST  ← PB4</text>
+          <text x="1076" y="138" font-size="11.5" class="mono" fill="var(--foreground)">D/C  ← PB6</text>
+          <text x="892" y="162" font-size="11.5" class="mono" fill="var(--foreground)">CS   ← PB7</text>
+          <text x="1076" y="162" font-size="11.5" class="mono" fill="var(--foreground)">BL   ← PB9 (ON)</text>
+          <text x="892" y="190" font-size="11.5" class="mono" fill="#ef4444">VCC  ← 5V</text>
+          <text x="1076" y="190" font-size="11.5" class="mono" fill="#ef4444">GND  ← Star GND</text>
+
+          <!-- Wires STM32 -> TFT -->
+          <path d="M 794 132 H 875 M 794 154 H 875 M 794 176 H 875 M 794 198 H 875" fill="none" stroke="#eab308" stroke-width="2" />
+
+          <!-- Buzzer + Buttons -->
+          <rect x="875" y="226" width="182" height="72" rx="8" fill="var(--content)" stroke="#ec4899" stroke-width="1.8" />
+          <text x="966" y="250" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Active Buzzer</text>
+          <text x="966" y="270" text-anchor="middle" font-size="12" class="mono" fill="#ec4899">PB12 (+) / GND (−)</text>
+          <text x="966" y="287" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">NPN if &gt; 20 mA</text>
+
+          <rect x="1068" y="226" width="182" height="72" rx="8" fill="var(--content)" stroke="#ec4899" stroke-width="1.8" />
+          <text x="1159" y="250" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">3× Tactile Buttons</text>
+          <text x="1159" y="270" text-anchor="middle" font-size="12" class="mono" fill="#ec4899">PB13 / PB14 / PB15</text>
+          <text x="1159" y="287" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">To GND (Int. Pull-Up)</text>
+
+          <path d="M 794 222 H 845 V 256 H 875" fill="none" stroke="#ec4899" stroke-width="2" />
+          <path d="M 794 246 H 832 V 306 H 1159 V 298" fill="none" stroke="#ec4899" stroke-width="2" />
+
+          <!-- USB-CDC Reserved Badge -->
+          <rect x="875" y="314" width="375" height="44" rx="8" fill="var(--card)" stroke="var(--border)" stroke-dasharray="4 3" />
+          <text x="1062" y="340" text-anchor="middle" font-size="11.5" class="mono" fill="var(--muted-foreground)">USB-C (PA11 D− / PA12 D+): Telemetry</text>
+          <path d="M 794 280 H 818 V 336 H 875" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3" />
+        </g>
+
+        <!-- Vertical Hand-off Tags from STM32 to New Add-On -->
+        <g id="handoff-tags">
+          <!-- PA4 tag (Voltage) -->
+          <path d="M 466 254 H 428 V 356" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4 3" />
+          <rect x="394" y="356" width="66" height="22" rx="4" fill="#172554" stroke="#3b82f6" />
+          <text x="427" y="371" text-anchor="middle" font-size="11.5" font-weight="700" class="mono" fill="#60a5fa">→ PA4</text>
+
+          <!-- PA5 tag (Current) -->
+          <path d="M 466 284 H 452 V 382" fill="none" stroke="#06b6d4" stroke-width="2" stroke-dasharray="4 3" />
+          <rect x="444" y="384" width="66" height="22" rx="4" fill="#083344" stroke="#06b6d4" />
+          <text x="477" y="399" text-anchor="middle" font-size="11.5" font-weight="700" class="mono" fill="#22d3ee">→ PA5</text>
+
+          <!-- PA15 tag -->
+          <path d="M 794 310 H 806 V 395 H 728" fill="none" stroke="#f97316" stroke-width="2" stroke-dasharray="4 3" />
+          <rect x="652" y="386" width="76" height="22" rx="4" fill="#431407" stroke="#f97316" />
+          <text x="690" y="401" text-anchor="middle" font-size="11.5" font-weight="700" class="mono" fill="#fb923c">PA15 ↓</text>
+
+          <!-- PA8 tag -->
+          <path d="M 794 340 H 818 V 386" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="4 3" />
+          <rect x="756" y="386" width="72" height="22" rx="4" fill="#3b0764" stroke="#a855f7" />
+          <text x="792" y="401" text-anchor="middle" font-size="11.5" font-weight="700" class="mono" fill="#c084fc">PA8 ↓</text>
+        </g>
+
+        <!-- ==================== BOTTOM LEFT: NEW LM358P CONSTANT-CURRENT LOOP ==================== -->
+        <g class="layer" data-layer="load">
+          <!-- PA15 PWM Entry Tag -->
+          <rect x="30" y="556" width="74" height="26" rx="4" fill="#f97316" fill-opacity="0.2" stroke="#f97316" stroke-width="1.5" />
+          <text x="67" y="573" text-anchor="middle" font-size="12" font-weight="700" class="mono" fill="#f97316">PA15</text>
+
+          <!-- PA15 -> 10k -> RC node -->
+          <line x1="104" y1="569" x2="128" y2="569" stroke="#f97316" stroke-width="2.5" />
+          <rect x="128" y="560" width="54" height="18" rx="2" fill="var(--card)" stroke="#f97316" stroke-width="2" />
+          <text x="155" y="552" text-anchor="middle" font-size="12" class="mono" fill="var(--foreground)">10 kΩ</text>
+          <line x1="182" y1="569" x2="262" y2="569" stroke="#f97316" stroke-width="2.5" />
+
+          <!-- 100nF (or 1uF) RC Cap to GND -->
+          <circle cx="204" cy="569" r="3.5" fill="#f97316" />
+          <line x1="204" y1="569" x2="204" y2="592" stroke="#f97316" stroke-width="2" />
+          <line x1="190" y1="592" x2="218" y2="592" stroke="#f97316" stroke-width="2.5" />
+          <line x1="190" y1="600" x2="218" y2="600" stroke="#f97316" stroke-width="2.5" />
+          <line x1="204" y1="600" x2="204" y2="622" stroke="#64748b" stroke-width="2" />
+          <line x1="192" y1="622" x2="216" y2="622" stroke="#64748b" stroke-width="2" />
+          <line x1="196" y1="628" x2="212" y2="628" stroke="#64748b" stroke-width="2" />
+          <text x="200" y="646" text-anchor="end" font-size="11" class="mono" fill="var(--muted-foreground)">100nF (1µF)</text>
+
+          <!-- LM358P DIP-8 IC Box (Exact Pinout!) -->
+          <rect x="262" y="486" width="164" height="162" rx="8" fill="var(--content)" stroke="#f97316" stroke-width="2.2" />
+          <text x="344" y="509" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">LM358P (DIP-8)</text>
+          <text x="344" y="525" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Single +9V Supply</text>
+
+          <!-- Left pins of LM358P -->
+          <text x="272" y="553" font-size="11.5" class="mono" fill="var(--foreground)">P2: IN−A</text>
+          <text x="272" y="574" font-size="11.5" class="mono" fill="#f97316">P3: IN+A</text>
+          <text x="272" y="601" font-size="11.5" class="mono" fill="var(--muted-foreground)">P4: GND</text>
+          <text x="272" y="628" font-size="11" class="mono" fill="var(--muted-foreground)">P5→GND</text>
+
+          <!-- Right pins of LM358P -->
+          <text x="416" y="553" text-anchor="end" font-size="11.5" class="mono" fill="#f97316">OUT A: P1</text>
+          <text x="416" y="574" text-anchor="end" font-size="11.5" class="mono" fill="#ef4444">+9V: P8</text>
+          <text x="416" y="601" text-anchor="end" font-size="11.5" class="mono" fill="var(--muted-foreground)">P6 ↔ P7</text>
+          <text x="416" y="628" text-anchor="end" font-size="11" class="mono" fill="var(--muted-foreground)">(unused B)</text>
+
+          <!-- +9V Supply Stub into Pin 8 (Clean Power Flag, No Crossings) -->
+          <line x1="426" y1="570" x2="452" y2="570" stroke="#ef4444" stroke-width="2.2" />
+          <line x1="452" y1="560" x2="452" y2="580" stroke="#ef4444" stroke-width="2.5" />
+          <text x="458" y="574" font-size="12" font-weight="700" class="mono" fill="#ef4444">+9V</text>
+          <text x="458" y="587" font-size="12" fill="var(--muted-foreground)">+100nF→GND</text>
+
+          <!-- Compensation Cap 1nF (P1 OUT -> P2 IN-) routed cleanly ABOVE LM358P -->
+          <circle cx="456" cy="548" r="3.5" fill="#f97316" />
+          <path d="M 456 548 V 478 H 352" fill="none" stroke="#f97316" stroke-width="2" />
+          <line x1="352" y1="466" x2="352" y2="490" stroke="#f97316" stroke-width="2.5" />
+          <line x1="344" y1="466" x2="344" y2="490" stroke="#f97316" stroke-width="2.5" />
+          <path d="M 344 478 H 238 V 548 H 262" fill="none" stroke="#f97316" stroke-width="2" />
+          <text x="348" y="461" text-anchor="middle" font-size="12" font-weight="600" class="mono" fill="#f97316">1 nF Comp.</text>
+
+          <!-- Pin 1 OUT -> 100 ohm -> 10k pull-down -> IRLZ24N Gate -->
+          <line x1="426" y1="548" x2="482" y2="548" stroke="#f97316" stroke-width="2.5" />
+          <rect x="482" y="539" width="52" height="18" rx="2" fill="var(--card)" stroke="#f97316" stroke-width="2" />
+          <text x="508" y="531" text-anchor="middle" font-size="12" class="mono" fill="var(--foreground)">100 Ω</text>
+          <path d="M 534 548 H 572 V 578 H 592" fill="none" stroke="#f97316" stroke-width="2.5" />
+
+          <!-- Gate pull-down 10k -->
+          <circle cx="554" cy="548" r="3.5" fill="#f97316" />
+          <line x1="554" y1="548" x2="554" y2="578" stroke="#f97316" stroke-width="2" />
+          <rect x="545" y="578" width="18" height="42" rx="2" fill="var(--card)" stroke="#64748b" stroke-width="1.8" />
+          <text x="537" y="603" text-anchor="end" font-size="12" class="mono" fill="var(--muted-foreground)">10 kΩ</text>
+          <line x1="554" y1="620" x2="554" y2="636" stroke="#64748b" stroke-width="2" />
+          <line x1="544" y1="636" x2="564" y2="636" stroke="#64748b" stroke-width="2" />
+
+          <!-- Pin 4 GND -->
+          <path d="M 262 597 H 242 V 790" fill="none" stroke="#64748b" stroke-width="2" />
+
+          <!-- Shunt Feedback 1k -> Pin 2 (IN-A) -->
+          <path d="M 628 656 H 460" fill="none" stroke="#f97316" stroke-width="2" />
+          <rect x="404" y="647" width="56" height="18" rx="2" fill="var(--card)" stroke="#f97316" stroke-width="2" />
+          <text x="432" y="681" text-anchor="middle" font-size="12" class="mono" fill="var(--foreground)">1 kΩ FB</text>
+          <!-- Route cleanly back to Pin 2 jumping over PA15 wire at (228, 569) -->
+          <path d="M 404 656 H 228 V 577 A 8 8 0 0 1 228 561 V 548 H 238" fill="none" stroke="#f97316" stroke-width="2" />
+          <circle cx="238" cy="548" r="3" fill="#f97316" />
+
+          <!-- IRLZ24N N-MOSFET -->
+          <circle cx="618" cy="578" r="31" fill="var(--content)" stroke="var(--foreground)" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="3 3" />
+          <line x1="592" y1="560" x2="592" y2="596" stroke="var(--foreground)" stroke-width="2.5" />
+          <line x1="600" y1="554" x2="600" y2="566" stroke="var(--foreground)" stroke-width="3" />
+          <line x1="600" y1="572" x2="600" y2="584" stroke="var(--foreground)" stroke-width="3" />
+          <line x1="600" y1="590" x2="600" y2="602" stroke="var(--foreground)" stroke-width="3" />
+          <!-- Drain -->
+          <path d="M 600 560 H 628 V 490" fill="none" stroke="#ef4444" stroke-width="3" />
+          <!-- Source -->
+          <path d="M 600 596 H 628 V 656" fill="none" stroke="var(--foreground)" stroke-width="3" />
+          <path d="M 628 578 H 602" fill="none" stroke="var(--foreground)" stroke-width="2" />
+          <polygon points="601,578 611,573 611,583" fill="var(--foreground)" />
+          <line x1="628" y1="578" x2="628" y2="596" stroke="var(--foreground)" stroke-width="2" />
+
+          <text x="656" y="570" font-size="13" font-weight="700" fill="var(--foreground)">IRLZ24N</text>
+          <text x="656" y="586" font-size="12" fill="var(--muted-foreground)">N-MOS ("Z24")</text>
+          <text x="656" y="602" font-size="12" fill="var(--warning)">+ Heatsink</text>
+          <text x="582" y="572" font-size="12" class="mono" fill="var(--muted-foreground)">G</text>
+          <text x="636" y="544" font-size="12" class="mono" fill="var(--muted-foreground)">D</text>
+          <text x="636" y="618" font-size="12" class="mono" fill="var(--muted-foreground)">S</text>
+        </g>
+
+        <!-- ==================== BOTTOM MIDDLE: DUT, SHUNT, STAR GND ==================== -->
+        <g class="layer" data-layer="gnd">
+          <!-- BATT+ rail -->
+          <path d="M 628 490 H 866 V 526" fill="none" stroke="#ef4444" stroke-width="3.5" />
+          <circle cx="628" cy="490" r="4" fill="#ef4444" />
+          <text x="748" y="481" text-anchor="middle" font-size="12" font-weight="700" class="mono" fill="#ef4444">BATT+ (3.7V–12.6V)</text>
+
+          <!-- Battery Under Test (DUT) -->
+          <rect x="818" y="526" width="96" height="106" rx="8" fill="var(--content)" stroke="#ef4444" stroke-width="2" />
+          <text x="866" y="549" text-anchor="middle" font-size="12" font-weight="700" fill="#ef4444">+  DUT</text>
+          <line x1="842" y1="564" x2="890" y2="564" stroke="#ef4444" stroke-width="3" />
+          <line x1="854" y1="578" x2="878" y2="578" stroke="var(--foreground)" stroke-width="4" />
+          <line x1="842" y1="592" x2="890" y2="592" stroke="#ef4444" stroke-width="3" />
+          <text x="866" y="618" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">−  BATT−</text>
+
+          <!-- 1 ohm 5W-10W Shunt Resistor -->
+          <circle cx="628" cy="656" r="4" fill="#06b6d4" />
+          <line x1="628" y1="656" x2="628" y2="676" stroke="var(--foreground)" stroke-width="3" />
+          <rect x="615" y="676" width="26" height="58" rx="3" fill="var(--card)" stroke="var(--foreground)" stroke-width="2.5" />
+          <text x="650" y="700" font-size="12" font-weight="700" class="mono" fill="var(--foreground)">1 Ω</text>
+          <text x="650" y="716" font-size="12" fill="var(--muted-foreground)">5W–10W</text>
+          <line x1="628" y1="734" x2="628" y2="790" stroke="var(--foreground)" stroke-width="3" />
+
+          <!-- Heavy Star Ground Bus -->
+          <path d="M 866 632 V 790 H 242" fill="none" stroke="#64748b" stroke-width="4.5" />
+          <line x1="866" y1="790" x2="1120" y2="790" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6 4" />
+          <circle cx="628" cy="790" r="7" fill="#64748b" stroke="var(--background)" stroke-width="2" />
+          <text x="628" y="814" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">★ STAR GND (Tie STM32 GND, +9V GND, LM324 P11, LM358P P4, 2N2222 E &amp; BATT− Here)</text>
+        </g>
+
+        <!-- ==================== NEW ADC SENSE (PA4 SHUNT + PA5 DIVIDER) ==================== -->
+        <g class="layer" data-layer="sense">
+          <!-- PA5 Current Sense from Shunt Node -->
+          <path d="M 628 656 H 592 V 706 H 170" fill="none" stroke="#06b6d4" stroke-width="2.4" />
+          <rect x="114" y="697" width="56" height="18" rx="2" fill="var(--card)" stroke="#06b6d4" stroke-width="2" />
+          <text x="142" y="689" text-anchor="middle" font-size="12" class="mono" fill="var(--foreground)">10 kΩ</text>
+          <line x1="114" y1="706" x2="96" y2="706" stroke="#06b6d4" stroke-width="2.4" />
+          <rect x="30" y="693" width="66" height="26" rx="4" fill="#06b6d4" fill-opacity="0.2" stroke="#06b6d4" stroke-width="1.5" />
+          <text x="63" y="710" text-anchor="middle" font-size="12" font-weight="700" class="mono" fill="#06b6d4">PA5</text>
+          <text x="275" y="698" font-size="12" class="mono" fill="#06b6d4">1 V/A (Current) + 3.3V Zener → GND</text>
+
+          <!-- 56k / 10k Voltage Divider on BATT+ -> PA5 -->
+          <circle cx="754" cy="490" r="4" fill="#3b82f6" />
+          <line x1="754" y1="490" x2="754" y2="544" stroke="#3b82f6" stroke-width="2.2" />
+          <rect x="745" y="544" width="18" height="54" rx="2" fill="var(--card)" stroke="#3b82f6" stroke-width="2" />
+          <text x="771" y="575" font-size="12" class="mono" fill="var(--foreground)">56 kΩ</text>
+          <line x1="754" y1="598" x2="754" y2="690" stroke="#3b82f6" stroke-width="2.2" />
+
+          <!-- Divider Node at y=744 -> 10k to GND & 10k series to PA5 -->
+          <line x1="754" y1="690" x2="754" y2="744" stroke="#3b82f6" stroke-width="2.2" />
+          <circle cx="754" cy="744" r="4" fill="#3b82f6" />
+          <line x1="754" y1="744" x2="754" y2="750" stroke="#3b82f6" stroke-width="2" />
+          <rect x="745" y="750" width="18" height="28" rx="2" fill="var(--card)" stroke="#3b82f6" stroke-width="1.8" />
+          <text x="771" y="768" font-size="12" class="mono" fill="var(--foreground)">10 kΩ</text>
+          <line x1="754" y1="778" x2="754" y2="790" stroke="#64748b" stroke-width="2" />
+
+          <!-- Divider -> 10k series -> PA4 -->
+          <line x1="754" y1="744" x2="170" y2="744" stroke="#3b82f6" stroke-width="2.4" />
+          <rect x="114" y="735" width="56" height="18" rx="2" fill="var(--card)" stroke="#3b82f6" stroke-width="2" />
+          <text x="142" y="727" text-anchor="middle" font-size="12" class="mono" fill="var(--foreground)">10 kΩ</text>
+          <line x1="114" y1="744" x2="96" y2="744" stroke="#3b82f6" stroke-width="2.4" />
+          <rect x="30" y="731" width="66" height="26" rx="4" fill="#3b82f6" fill-opacity="0.2" stroke="#3b82f6" stroke-width="1.5" />
+          <text x="63" y="748" text-anchor="middle" font-size="12" font-weight="700" class="mono" fill="#3b82f6">PA4</text>
+          <text x="272" y="736" font-size="11.5" class="mono" fill="#3b82f6">V_div = V_batt × 10/66 (Voltage) + 3.3V Zener</text>
+        </g>
+
+        <!-- ==================== BOTTOM RIGHT: NEW 2N2222 FAN PWM DRIVER ==================== -->
+        <g class="layer" data-layer="fan">
+          <rect x="942" y="478" width="308" height="278" rx="10" fill="var(--content)" stroke="#a855f7" stroke-width="2" />
+          <text x="1096" y="503" text-anchor="middle" font-size="13" font-weight="700" fill="#a855f7">Active Cooling Fan Driver</text>
+
+          <!-- PA8 Input -->
+          <rect x="960" y="640" width="60" height="26" rx="4" fill="#a855f7" fill-opacity="0.2" stroke="#a855f7" stroke-width="1.5" />
+          <text x="990" y="657" text-anchor="middle" font-size="12" font-weight="700" class="mono" fill="#a855f7">PA8</text>
+          <line x1="1020" y1="653" x2="1032" y2="653" stroke="#a855f7" stroke-width="2.2" />
+          <rect x="1032" y="644" width="44" height="18" rx="2" fill="var(--card)" stroke="#a855f7" stroke-width="1.8" />
+          <text x="1054" y="636" text-anchor="middle" font-size="12" class="mono" fill="var(--foreground)">470Ω</text>
+          <line x1="1076" y1="653" x2="1092" y2="653" stroke="#a855f7" stroke-width="2.2" />
+
+          <!-- 10k base pull-down -->
+          <circle cx="1084" cy="653" r="3" fill="#a855f7" />
+          <line x1="1084" y1="653" x2="1084" y2="682" stroke="#a855f7" stroke-width="1.6" />
+          <rect x="1077" y="682" width="14" height="28" rx="2" fill="var(--card)" stroke="#64748b" stroke-width="1.5" />
+          <text x="1069" y="700" text-anchor="end" font-size="12" class="mono" fill="var(--muted-foreground)">10k</text>
+          <line x1="1084" y1="710" x2="1084" y2="790" stroke="#64748b" stroke-width="1.8" />
+
+          <!-- 2N2222 NPN -->
+          <circle cx="1108" cy="653" r="24" fill="var(--background)" stroke="var(--foreground)" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="3 3" />
+          <line x1="1096" y1="637" x2="1096" y2="669" stroke="var(--foreground)" stroke-width="2.8" />
+          <path d="M 1096 645 L 1120 628 V 592" fill="none" stroke="#a855f7" stroke-width="2.5" />
+          <path d="M 1096 661 L 1120 678 V 790" fill="none" stroke="#64748b" stroke-width="2.5" />
+          <polygon points="1120,678 1110,676 1115,669" fill="var(--foreground)" />
+          <text x="1142" y="654" font-size="12" font-weight="700" fill="var(--foreground)">2N2222</text>
+          <text x="1142" y="670" font-size="12" fill="var(--muted-foreground)">NPN (E-B-C)</text>
+          <text x="1126" y="744" text-anchor="start" font-size="12" fill="var(--muted-foreground)">E → Star GND</text>
+
+          <!-- Fan Circle -->
+          <circle cx="1120" cy="564" r="28" fill="var(--background)" stroke="#a855f7" stroke-width="2.2" />
+          <text x="1120" y="562" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">FAN</text>
+          <text x="1120" y="576" text-anchor="middle" font-size="12" class="mono" fill="var(--muted-foreground)">(−)/(+)</text>
+          <line x1="1148" y1="564" x2="1194" y2="564" stroke="#ef4444" stroke-width="2.5" />
+          <text x="1198" y="568" font-size="12" font-weight="700" class="mono" fill="#ef4444">+9V</text>
+
+          <!-- Flyback Diode 1N4007 -->
+          <path d="M 1120 608 H 1172 V 586" fill="none" stroke="#a855f7" stroke-width="2" />
+          <polygon points="1163,586 1181,586 1172,571" fill="#a855f7" fill-opacity="0.25" stroke="#a855f7" stroke-width="1.8" />
+          <line x1="1163" y1="571" x2="1181" y2="571" stroke="#a855f7" stroke-width="2.4" />
+          <path d="M 1172 571 V 564" fill="none" stroke="#a855f7" stroke-width="2" />
+          <text x="1188" y="610" font-size="12" class="mono" fill="#a855f7">1N4007</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Compact New Parts BOM Summary -->
+    <div class="grid2">
+      <div class="bom-card">
+        <div class="bom-title">New Parts Needed (Added to Existing 3S Monitor BOM)</div>
+        <div class="bom-grid">
+          <div>&bull; 1&times; <span>LM358P</span> (DIP-8, +9V)</div>
+          <div>&bull; 1&times; <span>IRLZ24N</span> + Heatsink</div>
+          <div>&bull; 1&times; <span>1 &Omega; 5W&ndash;10W</span> Shunt</div>
+          <div>&bull; 1&times; <span>2N2222</span> + <span>1N4007</span></div>
+          <div>&bull; 1&times; <span>56 k&Omega;</span> + 4&times; <span>10 k&Omega;</span></div>
+          <div>&bull; 1&times; <span>1 k&Omega;</span> + 1&times; <span>100 &Omega;</span> + 1&times; <span>470 &Omega;</span></div>
+          <div>&bull; 2&times; <span>100 nF</span> + 1&times; <span>1 nF</span></div>
+          <div>&bull; 2&times; <span>3.3V Zener</span> (PA4/PA5)</div>
+        </div>
+      </div>
+      <div class="bom-card">
+        <div class="bom-title">Key Safety &amp; Pin Rules</div>
+        <ul class="rules">
+          <li><strong>PA15 (<code>TIM2_CH1</code>):</strong> 96 kHz PWM &rarr; <code>10 k&Omega;</code> + <code>100 nF</code> &rarr; <code>LM358P</code> Pin 3.</li>
+          <li><strong>PA8 (<code>TIM1_CH1</code>):</strong> 100 Hz PWM &rarr; <code>470 &Omega;</code> &rarr; <code>2N2222</code> Base (<code>PA12</code> kept free for USB).</li>
+          <li><strong>Unused <code>LM358P</code> op-amp B:</strong> Pin 5 &rarr; GND, Pin 6 &harr; Pin 7.</li>
+          <li><strong>Power &amp; LED:</strong> Keep <code>IRLZ24N</code> heat &lt; 15&ndash;20 W with fan running; onboard <code>PC13</code> LED driven via 20 kHz soft PWM.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const btns = document.querySelectorAll('.layer-btn');
+    const layers = document.querySelectorAll('.layer');
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.layer;
+        btns.forEach(b => {
+          b.className = b === btn ? 'layer-btn btn btn-active' : 'layer-btn btn';
+        });
+        layers.forEach(l => {
+          l.classList.remove('layer-dim', 'layer-active');
+          l.classList.add(target === 'all' || l.dataset.layer === target ? 'layer-active' : 'layer-dim');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

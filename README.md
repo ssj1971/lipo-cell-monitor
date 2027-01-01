@@ -1,195 +1,148 @@
-# 🔋 Smart 3S LiPo Active Diagnostic Monitor
-
 <p align="center">
-  <a href="https://github.com/ssj1971/lipo-cell-monitor"><img src="https://img.shields.io/badge/STM32-F411CEU6%20%40%2096MHz-007ACC?style=flat-square&logo=stmicroelectronics&logoColor=white" /></a>
-  <a href="https://github.com/ssj1971/lipo-cell-monitor"><img src="https://img.shields.io/badge/Display-ST7735%201.8%22%20SPI%20TFT-orange?style=flat-square" /></a>
-  <a href="https://github.com/ssj1971/lipo-cell-monitor"><img src="https://img.shields.io/badge/Accuracy-%C2%B14.0%20mV%20(15--bit%20ENOB)-8A2BE2?style=flat-square" /></a>
-  <a href="https://github.com/ssj1971/lipo-cell-monitor"><img src="https://img.shields.io/badge/Telemetry-USB%20CDC%20Virtual%20COM-20B2AA?style=flat-square" /></a>
-  <a href="https://github.com/ssj1971/lipo-cell-monitor"><img src="https://img.shields.io/badge/License-MIT-brightgreen?style=flat-square" /></a>
+  <img src="./docs/hero_banner.svg" alt="STM32 Smart Battery Monitor & Analyzer" width="100%" />
 </p>
 
-An active battery telemetry engine for **3S LiPo / Li-Ion packs (11.1V – 12.6V)** built on an **STM32F411 (ARM Cortex-M4F @ 96 MHz)**.
+<p align="center">
+  <img alt="MCU" src="https://img.shields.io/badge/MCU-STM32F411CEU6%20%40%2096MHz-1f6feb?style=flat-square" />
+  <img alt="Display" src="https://img.shields.io/badge/Display-ST7735%20160x128%20SPI1-0ea5e9?style=flat-square" />
+  <img alt="Firmware" src="https://img.shields.io/badge/Firmware-47%20KB%20Pure%20CMSIS-22c55e?style=flat-square" />
+  <img alt="Packs" src="https://img.shields.io/badge/Cells-1S%E2%80%933S%20Li--ion%20%7C%20LiPo-f59e0b?style=flat-square" />
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square" />
+</p>
 
-Unlike standard BMS boards that only check total pack voltage, this system monitors **each cell individually**, plots live voltage waveforms with **zero screen flicker**, warns of cell divergence ($\Delta V$) before failure happens, and streams data over USB.
-
----
-
-## ⚡ Quick Specs & Features
-
-| Feature | Details |
-|---|---|
-| **Supported Battery** | 3S LiPo / Li-Ion (11.1V nominal, 12.6V max) via JST-XH balance connector |
-| **Cell Monitoring** | Real-time individual cell tracking ($C_1, C_2, C_3$) + total pack voltage |
-| **Divergence Warning ($\Delta V$)** | Alerts when $\Delta V = \max(C) - \min(C) > 60\,\text{mV}$ (cell imbalance) |
-| **High Precision ADC** | 64x hardware DMA oversampling boosting 12-bit ADC to **15-bit resolution** |
-| **Noise Filtering** | 40/60 IIR smoothing filter removes motor ESC noise & 50/60 Hz hum |
-| **Zero-Flicker Display** | 13.65 KB offscreen SRAM buffer flushed via SPI at **15.38 FPS (65 ms)** |
-| **Dynamic Auto-Scale** | Automatic 0.5V minimum zoom prevents baseline noise jitter |
-| **Flash Memory Storage** | Thresholds saved to Flash Sector 7 (`0x08060000`) without external EEPROM |
-| **Fail-Safe USB Telemetry** | Drop-frame Virtual COM port streaming (firmware never hangs if PC disconnects) |
-| **Audible Alarm** | 20 ms key clicks, 120 ms critical siren, 10s dual-chirp for cell imbalance |
+> Dual-mode **3S balance cell monitor**, **constant-current electronic load**, and **6-point DC-IR analyzer** on an STM32F411 Black Pill — featuring dual-battery auto-detection, Dark/White UI themes, auto PWM cooling, 6 saved Flash profiles, 5-run curve history, and zero-flicker atomic rendering.
 
 ---
 
-## 🧩 System Architecture
+## System Architecture
 
-```mermaid
-graph LR
-    subgraph Battery["3S LiPo Battery"]
-        JST["JST-XH Balance Tap\n[GND, C1, C2, C3]"]
-    end
+<p align="center">
+  <img src="./docs/system_architecture.svg" alt="System Architecture" width="100%" />
+</p>
 
-    subgraph AFE["Analog Front-End"]
-        DIV["Precision Voltage Dividers\n0.1% Resistors + Low-Pass Filter"]
-    end
+| Spec | Value |
+| --- | --- |
+| **MCU** | STM32F411CEU6 (ARM Cortex-M4F, 96 MHz, 512 KB Flash, 128 KB SRAM) |
+| **Supported Packs** | 1S–3S Li-ion & LiPo (`1S: 2.0 A` · `2S: 1.5 A` · `3S: 1.0 A` default load; 2.8 A / 20 W OVP) |
+| **Acquisition** | 12-bit `ADC1`, 64–96× oversampling, dummy mux read, EMA smoothing |
+| **DC-IR Engine** | 6-point pulse sweep (`0.3–3.0 A`, median-of-3) + 1-min background refresh |
+| **Dual-Battery Mode** | Auto-detects `|V_jst − V_main| > 10%` → powers from JST, tests main DUT (`BAL:OFF`) |
+| **Persistence** | Flash Sector 6: 6 profiles (`Li-ion/LiPo × 1S–3S`) · Sector 7: last 5 runs + 48-pt curve |
+| **Display & Themes** | 1.8" ST7735 (`SPI1` 12 MHz, pipelined TXE), Dark & White themes, 3s invisible recovery |
+| **Audio & Status LED** | `TIM4` buzzer (`0–100%`, `5–250 ms`, warble alarms, 5-beep end) · `PC13` `TIM3` 20 kHz LED |
 
-    subgraph MCU["STM32F411CEU6 BlackPill (96 MHz)"]
-        ADC["12-Bit ADC\nPA0, PA1, PA2"]
-        DMA["64x DMA Buffer\n15-bit Resolution"]
-        DSP["DSP & Calibration\nIIR Filter + Delta-V"]
-        RAM["SRAM Buffer\nZero-Flicker Canvas"]
-        FLASH["Flash Sector 7\nSettings Storage"]
+---
 
-        ADC --> DMA --> DSP
-        DSP --> RAM
-        DSP <--> FLASH
-    end
+## UI Screens
 
-    subgraph UI["Outputs & Controls"]
-        LCD["ST7735 1.8-inch TFT LCD\n160x128 SPI"]
-        BUZZ["Active Buzzer\nPB12 Transistor Driver"]
-        KEYS["3x Push Buttons\nPB13, PB14, PB15"]
-        USB["USB CDC Telemetry\nPC Virtual COM Port"]
-    end
+<p align="center">
+  <img src="./docs/ui_screens.svg" alt="UI Screen Gallery" width="100%" />
+</p>
 
-    JST --> DIV --> ADC
-    RAM --> LCD
-    DSP --> BUZZ
-    KEYS --> DSP
-    DSP --> USB
+---
+
+## Controls & Navigation
+
+<p align="center">
+  <img src="./docs/navigation_flow.svg" alt="Navigation Flow" width="100%" />
+</p>
+
+---
+
+## Complete Wiring Schematic
+
+<p align="center">
+  <a href="./docs/wiring_diagram.html">
+    <img src="./docs/wiring_diagram.png" alt="Complete Wiring Diagram" width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="./docs/wiring_diagram.html"><strong>Open Interactive Layer-Filter Schematic (<code>docs/wiring_diagram.html</code>)</strong></a>
+</p>
+
+### STM32F411CEU6 Pin Map
+
+| Pin | Peripheral | Function |
+| --- | --- | --- |
+| `PA0`–`PA2` | `ADC1_IN0..2` | 3S cell voltages via LM324N subtractors (`Rin=10kΩ`, `Rf=5.6kΩ`, `1kΩ` + `3.3V` Zener) |
+| `PA4` | `ADC1_IN4` | Main load terminal voltage (`56kΩ / 10kΩ` divider + `10kΩ` series + `3.3V` Zener) |
+| `PA5` | `ADC1_IN5` | Load shunt current (`1Ω 5W–10W` shunt + `10kΩ` series + `3.3V` Zener) |
+| `PA8` | `TIM1_CH1` | Fan PWM (`100 Hz`) → `470Ω` → `2N2222` NPN + `1N4007` flyback |
+| `PA11` / `PA12` | USB FS | Onboard USB-C kept free |
+| `PA15` | `TIM2_CH1` | Current setpoint PWM (`96 kHz`) → `10kΩ + 100nF` RC → `LM358P` Pin 3 |
+| `PB3` / `PB5` | `SPI1` (12 MHz) | ST7735 `SCK` / `MOSI` (`PB4` RST · `PB6` DC · `PB7` CS · `PB9` BL) |
+| `PB12` | `TIM4` SW PWM | Active buzzer (`333 Hz` volume PWM / `30–90 Hz` warbles) |
+| `PB13`–`PB15` | GPIO Pull-Up | Left / Middle / Right push buttons (active LOW) |
+| `PC13` | `TIM3` 20 kHz | Onboard status LED (sigma-delta PWM, active LOW) |
+
+<details>
+<summary><strong>Bill of Materials (BOM)</strong></summary>
+
+| Subsystem | Parts |
+| --- | --- |
+| **Core & UI** | STM32F411CEU6 Black Pill · 1.8" ST7735 TFT (160×128 SPI) · 3× tactile buttons · active buzzer |
+| **3S Monitor AFE** | LM324N (DIP-14) · 6× `10kΩ` (1%) · 6× `5.6kΩ` (1%) · 3× `1kΩ` · 3× `3.3V` Zener · `100nF` · JST-XH 4-pin |
+| **Electronic Load** | LM358P (DIP-8, `+9V`) · IRLZ24N N-MOSFET + heatsink · `1Ω` 5W–10W shunt · `1kΩ` · `100Ω` · `10kΩ` · `1nF` · `100nF` |
+| **Sense & Fan** | `56kΩ` · 3× `10kΩ` · 2× `3.3V` Zener · `2N2222` NPN · `1N4007` diode · `470Ω` · 9V/12V cooling fan |
+
+</details>
+
+---
+
+## SOC % & Auto Cooling Fan Curves
+
+<p align="center">
+  <img src="./docs/soc_and_fan_curves.svg" alt="SOC and Fan Curves" width="100%" />
+</p>
+
+| Li-ion Uniform Scale | 0% | 10% | 20% | 30% | 40% | **50%** | 60% | 70% | 80% | 90% | 100% |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| **Cell Voltage (V)** | 2.80 | 2.96 | 3.12 | 3.28 | 3.44 | **3.60** | 3.72 | 3.84 | 3.96 | 4.08 | 4.20 |
+
+<sub>LiPo uses a resting OCV curve spanning `3.40 V (0%)` to `4.20 V (100%)`. Auto fan kicks in at `2 W` (35% floor, 250 ms kick), scales linearly to `100%` at `10 W+`, turns off below `1.7 W`, and runs at `100%` during DC-IR sweeps (+3 s cool-down).</sub>
+
+---
+
+## Build & Flash
+
+**Flash prebuilt firmware (`46.95 KB`):**
+```bash
+STM32_Programmer_CLI -c port=SWD -w firmware/battery_system_final.bin 0x08000000 -v -rst
 ```
 
+**Build from source (`arm-none-eabi-gcc` + STM32CubeF4 CMSIS headers):**
+```bash
+make CMSIS_CORE=/path/to/CMSIS/Include CMSIS_DEV=/path/to/Device/ST/STM32F4xx/Include
+```
+
+<sub>Flash layout: Sectors `0–2` = Firmware · Sector `6` (`0x08040000`) = Saved profiles & settings · Sector `7` (`0x08060000`) = Last 5 test curves.</sub>
+
 ---
 
-## 🖥️ Display Layout (160 x 128 TFT)
-
-The screen is divided into 4 high-contrast cards drawn smoothly without screen flicker:
+## Repository Layout
 
 ```text
-+-------------------------------------------------------------+
-| NORMAL                D  12 mV                     P 11.52V | <- Status & Pack Voltage
-+-------------------------------------------------------------+
-| C1: 3.84V             C2: 3.83V             C3: 3.85V       | <- Individual Cell Voltages
-| [████████░░░░]        [████████░░░░]        [████████░░░░]  |    & Color-Coded Gauges
-+-------------------------------------------------------------+
-| 4.20V ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── |
-|       ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ | <- Rolling Waveform Graph
-|       (Pink: C1,  Amber: C2,  Emerald: C3)                  |    (9.88s history, 15 FPS)
-| 3.70V ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── |
-+-------------------------------------------------------------+
-| [ < DEC ]                    [ MENU ]               [ INC > ] | <- Bottom Navigation Bar
-+-------------------------------------------------------------+
+├── docs/
+│   ├── hero_banner.svg           # Header banner
+│   ├── system_architecture.svg   # Hardware & firmware block diagram
+│   ├── ui_screens.svg            # Dark & White theme screen mockups
+│   ├── navigation_flow.svg       # Button state machine
+│   ├── soc_and_fan_curves.svg    # Li-ion/LiPo SOC & auto fan PWM curves
+│   ├── wiring_diagram.png        # High-DPI combined schematic render
+│   └── wiring_diagram.html       # Interactive layer-filter schematic
+├── firmware/
+│   └── battery_system_final.bin  # Ready-to-flash binary (48,072 bytes)
+├── src/
+│   ├── main.c                    # Full dual-mode firmware (pure CMSIS)
+│   ├── crisp_fonts.h             # Sharp 1-bit UI font glyphs
+│   ├── hw_test_main.c            # Standalone hardware bring-up test
+│   ├── system_stm32f4xx.c        # System clock setup (96 MHz)
+│   └── startup_stm32f411ceux.s   # Vector table & reset handler
+├── STM32F411CEUX_FLASH.ld        # Linker script
+└── Makefile                      # Portable GCC build script
 ```
 
----
+## License
 
-## 🔌 Quick Wiring Guide
-
-Connect your STM32F411 BlackPill board to the peripherals as shown below:
-
-```text
-               STM32F411 BlackPill
-               +─────────────────+
-(Cell 1 Tap) ──| PA0         PB3 |── Display SCK
-(Cell 2 Tap) ──| PA1         PB4 |── Display RST
-(Cell 3 Tap) ──| PA2         PB5 |── Display MOSI
-               |             PB6 |── Display DC
-      USB D- ──| PA11        PB7 |── Display CS
-      USB D+ ──| PA12        PB9 |── Display Backlight
-               |            PB12 |── Buzzer Drive (via 1k + Transistor)
-    Left Key ──| PB13       PB14 |── Mid Key (Menu / Mute)
-   Right Key ──| PB15        3V3 |── Display VCC (3.3V)
-         GND ──| GND         GND |── Ground
-               +─────────────────+
-```
-
-| Component | Pin Label | STM32 Pin | Details |
-|---|---|---|---|
-| **3S Battery Tap** | Pin 2 (Cell 1) | **PA0** | Through 10k/20k divider ($0 - 2.83\,\text{V}$) |
-| | Pin 3 (Cell 2) | **PA1** | Through 30k/15k divider ($0 - 2.83\,\text{V}$) |
-| | Pin 4 (Cell 3) | **PA2** | Through 47k/13k divider ($0 - 2.77\,\text{V}$) |
-| | Pin 1 (B-) | **GND** | Battery Ground Reference |
-| **ST7735 Display** | SCK / SCLK | **PB3** | SPI Clock |
-| | MOSI / SDA | **PB5** | SPI Data |
-| | RESET / RST | **PB4** | Hardware Reset |
-| | A0 / DC | **PB6** | Command (0) / Data (1) |
-| | CS | **PB7** | Chip Select |
-| | LED / BL | **PB9** | Backlight Control |
-| **Buzzer** | Signal | **PB12** | Via $1\,\text{k}\Omega$ to 2N2222 / 2N3904 base |
-| **Buttons** | Left (`DEC`) | **PB13** | Momentary push button to GND (Internal Pull-Up) |
-| | Mid (`MENU`) | **PB14** | Short press: menu / edit. Long press: save / mute |
-| | Right (`INC`) | **PB15** | Momentary push button to GND (Internal Pull-Up) |
-| **USB** | D- / D+ | **PA11 / PA12** | Virtual COM Port (115200 baud) |
-
----
-
-## 🎛️ Navigation & Settings Menu
-
-Use the 3 push buttons to customize protection limits on the fly:
-
-- **Enter Menu**: Short-press **MID** button from Dashboard.
-- **Select Parameter**: Use **LEFT / RIGHT** to navigate through `LOW`, `HIGH`, `DELTA`, `BUZZ`, `SAVE`.
-- **Edit Value**: Press **MID** to toggle edit mode (`*`), then use **LEFT / RIGHT** to change value.
-- **Save & Exit**: Long-press **MID** ($\ge 500\,\text{ms}$) or select `SAVE + EXIT`. All settings are permanently saved to STM32 Flash memory!
-- **Mute Alarm**: Long-press **MID** during an active alarm to silence it.
-
-| Parameter | Default | Range | Step | Description |
-|---|---|---|---|---|
-| **LOW** | 3.20V | 2.80V – 3.60V | 50 mV | Low-voltage cutoff trigger |
-| **HIGH** | 4.25V | 4.10V – 4.35V | 20 mV | Over-voltage alert limit |
-| **DELTA** | 60 mV | 20 mV – 200 mV | 10 mV | Max allowed cell-to-cell imbalance |
-| **BUZZ** | ON | ON / OFF | - | Enable or disable buzzer |
-
----
-
-## 📡 Live USB Telemetry
-
-Open any serial terminal (115200 baud, 8N1) via the USB Type-C port:
-
-```text
-C1:3.842V|C2:3.839V|C3:3.845V|Pack:11.52V|Conn:1
-C1:3.841V|C2:3.838V|C3:3.844V|Pack:11.52V|Conn:1
-```
-
-Data packets stream every **65 ms** for live graphing and automated flight controller integration.
-
----
-
-## 📂 Project Files
-
-```text
-lipo-cell-monitor/
-├── lipo-cell-monitor.ioc           <- STM32CubeMX Project Configuration File
-├── main.c                          <- Production Firmware Source Code
-├── src/main.c                      <- Source File Copy
-├── README.md                       <- This User Guide
-├── SYSTEM_DESIGN.md                <- Deep Technical Whitepaper & Math Details
-├── SYSTEM_DIAGRAM.md               <- Full Architectural Diagrams
-├── WIRING_DIAGRAM.md               <- Complete Pin-by-Pin Schematics
-└── Smart_3S_BMS_Whitepaper_v7.pdf  <- Academic Research Whitepaper (Rev 7.0)
-```
-
----
-
-## 🛠️ How to Build & Flash
-
-1. **Clone Repository**:
-   ```bash
-   git clone https://github.com/ssj1971/lipo-cell-monitor.git
-   ```
-2. **Open in STM32CubeIDE**:
-   - Open STM32CubeIDE $\rightarrow$ `File` $\rightarrow$ `Import` $\rightarrow$ `Existing Projects into Workspace`.
-   - Or open [`lipo-cell-monitor.ioc`](lipo-cell-monitor.ioc) directly in STM32CubeMX.
-3. **Build & Flash**:
-   - Connect ST-LINK V2 or USB DFU bootloader.
-   - Press **Build** (`Ctrl+B`) and **Run** (`Ctrl+F11`).
+MIT — open hardware & firmware. Drop real bench photos into `docs/photos/` anytime to showcase your build.

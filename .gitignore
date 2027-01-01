@@ -1,4 +1,6 @@
-# STM32CubeIDE / Keil / IAR build artifacts
+# Build outputs
+build/
+backup/
 Debug/
 Release/
 *.o
@@ -9,13 +11,15 @@ Release/
 *.map
 *.lst
 
-# OS metadata
-Thumbs.db
-Desktop.ini
-.DS_Store
+# Keep prebuilt release firmware binary
+!firmware/
+!firmware/*.bin
 
-# IDE configuration
+# IDE / OS
 .settings/
 .vscode/
 .idea/
 *.launch
+Thumbs.db
+Desktop.ini
+.DS_Store
